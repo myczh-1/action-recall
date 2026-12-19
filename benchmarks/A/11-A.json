@@ -1,0 +1,54 @@
+{
+ "elapsed": 7.537050582934171,
+ "lap": 3,
+ "t": 2,
+ "task": "用 codemode 只读 packages 下每个一级子目录的 package.json，以 name 确定内部包，只看 dependencies。使用 Node fs 同步读取，打印结果并只答整数。求直接依赖条目最多的包有多少个直接依赖。",
+ "expected": "8",
+ "answer": "8",
+ "ok": true,
+ "trace": [
+  {
+   "usage": {
+    "input_tokens": 924,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 0
+     },
+     "cached_tokens": 0
+    },
+    "output_tokens": 133,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 1057
+   },
+   "code": [
+    "var fs=require('fs'),ps=fs.readdirSync('packages',{withFileTypes:true}).filter(d=>d.isDirectory()).flatMap(d=>{try{return [JSON.parse(fs.readFileSync(`packages/${d.name}/package.json`,'utf8'))]}catch(e){if(e.code!=='ENOENT')throw e;return []}}),names=new Set(ps.map(p=>p.name));console.log(ps.map(p=>[p.name,Object.keys(p.dependencies||{}).length,Object.keys(p.dependencies||{}).filter(n=>names.has(n)).length]))"
+   ],
+   "feedback": ""
+  },
+  {
+   "usage": {
+    "input_tokens": 1109,
+    "input_tokens_details": {
+     "cache_write_tokens": 1106,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1106
+     },
+     "cached_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 1114
+   },
+   "code": [],
+   "feedback": "[\n  [ 'create-vite', 0, 0 ],\n  [ '@vitejs/plugin-legacy', 8, 0 ],\n  [ 'vite', 3, 0 ]\n]"
+  }
+ ],
+ "menu": false
+}

@@ -1,0 +1,54 @@
+{
+ "elapsed": 4.98036183277145,
+ "lap": 4,
+ "t": 1,
+ "task": "用 codemode 只读 packages 下每个一级子目录的 package.json，以 name 确定内部包，只看 dependencies。使用 Node fs 同步读取，打印结果并只答整数。共有多少种不同的非工作区直接依赖。",
+ "expected": "11",
+ "answer": "11",
+ "ok": true,
+ "trace": [
+  {
+   "usage": {
+    "input_tokens": 920,
+    "input_tokens_details": {
+     "cache_write_tokens": 0,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 0
+     },
+     "cached_tokens": 0
+    },
+    "output_tokens": 103,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 1023
+   },
+   "code": [
+    "var fs=require('fs'),p=fs.readdirSync('packages',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>JSON.parse(fs.readFileSync(`packages/${d.name}/package.json`,'utf8'))),n=new Set(p.map(x=>x.name));console.log(new Set(p.flatMap(x=>Object.keys(x.dependencies||{})).filter(k=>!n.has(k))).size)"
+   ],
+   "feedback": ""
+  },
+  {
+   "usage": {
+    "input_tokens": 1035,
+    "input_tokens_details": {
+     "cache_write_tokens": 1032,
+     "cache_write_tokens_details": {
+      "ttl_12h_tokens": 0,
+      "ttl_30m_tokens": 1032
+     },
+     "cached_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 1040
+   },
+   "code": [],
+   "feedback": "11"
+  }
+ ],
+ "menu": false
+}

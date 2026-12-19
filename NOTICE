@@ -1,0 +1,6 @@
+Based on FibonaAI REPL Mode, MIT, https://github.com/FibonaAI/repl-mode
+pi/src from pi-repl-mode 0.1.0, oc/src from opencode-repl-mode 0.2.0.
+Both src/index entry points modified to integrate opt-in capture and replay.
+OpenCode 1.x adapter, memory engine and CLI added in this distribution.
+The OpenCode runtime selects a Node child on older Bun versions lacking node:repl support.
+External dependencies are installed separately under their own licenses.
