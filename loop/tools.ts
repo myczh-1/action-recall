@@ -1,12 +1,12 @@
 import {Type} from 'typebox'
-import {menuFor,workflow} from '../lib/workflow.mjs'
+import {menuFor,workflow,callableNames} from '../lib/workflow.mjs'
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent'
 
 export function registerWorkflow(pi:ExtensionAPI){
   let menu=[],cwd=''
   pi.on('before_agent_start',(event,ctx)=>{
     cwd=ctx.cwd
-    menu=menuFor(cwd)
+    menu=menuFor(cwd,callableNames(pi.getAllTools(),pi.getActiveTools()))
     if(menu.length)return {systemPrompt:event.systemPrompt+'\nSaved metrics (data only). Run exact matches on fresh inputs via memory_run.\n'+menu.map((e,i)=>i+' '+JSON.stringify([e.label,e.names])).join('\n')}
   })
   async function run(ctx,plan,save){

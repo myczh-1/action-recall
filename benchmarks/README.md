@@ -23,3 +23,5 @@ From the repository root, run `python3 benchmarks/check.py` to audit scores offl
 The [four-arm assistant experiment](workflows/README.md) compares REPL and ordinary tool calls, each with and without memory. It uses synthetic data, unlike the versioned manifests above. No API credentials are required to audit either study.
 
 [Mixed workspace and input-size replication](repeatability/README.md) includes the no-history control and a second model.
+
+[Pi candidate filtering](tool-filter/README.md) compares RC.3 and RC.4 under the same mixed-workspace design.

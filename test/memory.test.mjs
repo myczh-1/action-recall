@@ -85,12 +85,24 @@ test('workflow checks every permission before access and re-fetches JSON',async(
  assert.equal(await workflow(ctx,plan,true),'39')
  assert.deepEqual(calls,names)
  values.orders=90
- const saved=menuFor(cwd)[0]
+ const saved=menuFor(cwd,new Set(names))[0]
  assert.equal(await workflow(ctx,saved,false),'79')
  assert.deepEqual(calls,[...names,...names])
  ctx.executeTool=async()=>({isError:true,result:{content:[]}})
  await assert.rejects(workflow(ctx,saved,false))
  cli(cwd,'off')
  await assert.rejects(workflow(ctx,saved,false))
- assert.equal(menuFor(cwd).length,0)
+ assert.equal(menuFor(cwd,new Set(names)).length,0)
+})
+test('filter on host exposure and allowlist before taking three newest workflows',async()=>{
+ const {menuFor,callableNames}=await import('../lib/workflow.mjs')
+ const {write}=await import('../lib/memory.mjs')
+ const cwd=dir('routing')
+ const tools=['direct','codemode','deferred','hidden','model-only','direct','direct'].map((exposure,i)=>({name:'t'+i,exposure}))
+ const available=callableNames(tools,['t0','t3','t4','t6'])
+ assert.deepEqual([...available],['t0','t1','t2','t6'])
+ const entries=[['t0'],['t1'],['t2'],['t0','t2'],['t3'],['t4'],['t0','t5'],['t6']].map((names,id)=>({names,id,mode:'tools'}))
+ write(cwd,{mode:'tools',allowed:['t0','t1','t2','t3','t4','t5'],entries})
+ assert.deepEqual(menuFor(cwd,available).map(e=>e.id),[3,2,1])
+ assert.deepEqual(menuFor(cwd,new Set()),[])
 })
