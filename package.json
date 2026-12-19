@@ -1,7 +1,7 @@
 {
-  "name": "repl-memory",
-  "version": "0.1.0-rc.4",
-  "description": "Opt-in, per-project replay of read-only REPL calculations for Pi and OpenCode",
+  "name": "action-recall",
+  "version": "0.1.0-rc.5",
+  "description": "Save and rerun read-only calculations in Pi and OpenCode with ordinary agent tools or a JavaScript REPL",
   "type": "module",
   "license": "MIT",
   "main": "./opencode.mjs",
@@ -12,11 +12,11 @@
   },
   "pi": {
     "extensions": [
-      "./pi/src/index.ts"
+      "./loop/index.ts"
     ]
   },
   "bin": {
-    "repl-memory": "./cli.mjs"
+    "action-recall": "./cli.mjs"
   },
   "files": [
     "lib",
@@ -36,7 +36,9 @@
   "keywords": [
     "pi-package",
     "opencode-plugin",
-    "repl"
+    "repl",
+    "agent-loop",
+    "workflow"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs"

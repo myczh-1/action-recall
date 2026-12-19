@@ -1,57 +1,106 @@
-# REPL Memory
+# Action Recall
 
 [我适合用吗？](SHOULD-I-USE.md) 无需安装。单独把这份 Markdown 交给 AI 助手，请它根据获准访问的当前工作区历史评估。
 
 [English](README.md) · [实验文章](docs/article.zh-CN.md) · [逐题记录](benchmarks/detail.csv)
 
-让 Pi 和 OpenCode 记住上一次计算用的脚本。再次遇到同类问题时，主模型可以选择脚本，在当前数据上重新运行。没有合适的候选时，模型照常写代码。
+**把做过的只读计算留下来，下次用新数据重跑。** 例如，核算各网点利润时，助手可以保存取数步骤和计算公式。隔天再问，程序重新查询订单、退款与成本，助手只需接收合计值。
 
-这是基于 [FibonaAI REPL Mode](https://github.com/FibonaAI/repl-mode) 的独立实验分支，包含 REPL。请先停用其他注册 codemode 的插件。支持 Node 22.19 及以上，实测 Node 24。需要你已配好主模型。
+## 选一种用法
 
-## 三分钟试用
+|你的工作|建议|
+|---|---|
+|平时直接调用工具，希望保留当前习惯|选 **Agent Loop**。通过 memory_save 计算并保存，用 memory_run 按编号重算。无需 REPL。|
+|已经在用 JavaScript REPL 探索数据|选 **REPL**。文件模式会尝试从连续计算中自动保存可重放的程序。|
+|反复使用多个只读业务接口|选下方 **Pi 跨工具工作流**。可以只用 Agent Loop。|
+|主要写新功能、修改界面，或工具已经直接返回答案|建议先沿用现有方式。若经常重复依赖审计，可只在相关目录开启。|
 
-新建一个可信的空目录，将下载的 tgz 放进去，在该目录执行。也可以从源码目录运行 `npm ci && npm pack` 生成安装包。
+## 安装和试用
+
+需要 Node.js 22.19+、npm 和已配置模型的 Pi 或 OpenCode。请在可信的空目录试用。下载候选安装包放到该目录，或从源码执行 `npm ci && npm pack` 生成安装包。
 
 ```sh
 npm init -y
-npm install --save-dev ./repl-memory-0.1.0-rc.4.tgz
-echo '{"rows":[3,4],"limit":0}' > data.json
-npx --no-install repl-memory on data
+npm install --save-dev ./action-recall-0.1.0-rc.5.tgz
+echo '{"rows":[3,4]}' > data.json
+npx --no-install action-recall on data
 ```
 
-**Pi 1.8.0** 在项目根目录执行以下命令。
+文件模式下只选一个入口。Pi 从同一目录启动。OpenCode 请把对应插件项合并到 opencode.json 并重启。
+
+### Agent Loop
+
+Pi 1.8.0
 
 ```sh
-pi -e "$PWD/node_modules/repl-memory/pi/src/index.ts"
+pi -e "$PWD/node_modules/action-recall/loop/index.ts"
 ```
 
-**OpenCode 1.16.2** 将插件路径添加到项目的 opencode.json，保留原来的其他插件，再启动 opencode。
+OpenCode 1.16.2
 
 ```json
-{"plugin":["./node_modules/repl-memory/opencode.mjs"]}
+{"plugin":[["./node_modules/action-recall/opencode.mjs",{"mode":"loop"}]]}
 ```
 
-在两次新会话中提出相同请求。
+第一次请助手用 memory_save 计算 data.json 里 rows 的总和。第二次用 memory_run 重算同一指标。Pi 按整包自动加载时，默认入口为 Agent Loop。
 
-> 请用 codemode，通过 Node fs 同步读取 data.json，用 console.log 打印一个整数。求 rows 里所有数字之和。
+### REPL
 
-第一次应为 7。退出后修改示例数据，再开启同一目录下的新会话。
+先停用其他注册 codemode 的插件。
+
+Pi 1.8.0
 
 ```sh
-echo '{"rows":[10,4],"limit":0}' > data.json
+pi -e "$PWD/node_modules/action-recall/pi/src/index.ts"
 ```
 
-第二次应为 14。查看工具调用中是否出现 `reuse(0)`，或用下面的 list 查看次数。模型可能选择重新编写。正确答案本身不代表已复用。
+OpenCode 1.16.2
+
+```json
+{"plugin":["./node_modules/action-recall/opencode.mjs"]}
+```
+
+两次都让助手用 codemode 同步读取 data.json，计算 rows 之和并打印一个整数。观察第二次是否调用 reuse(0)。
+
+### 验证是否复用
+
+首次应得到 7。退出，更新示例文件，再用同一入口开启新会话，结果应为 14。
+
+```sh
+echo '{"rows":[10,4]}' > data.json
+```
+
+第二次完成后运行 `npx --no-install action-recall list` 检查使用次数。模型也可能重新计算。
 
 ## 切换到真实项目
 
-在项目根目录安装相同的包，执行 `npx --no-install repl-memory on packages`。这个模式只将 packages 下一级子目录的 package.json 提供给回放程序。可以尝试下面的问题。
+在项目根目录安装相同的包，执行 `npx --no-install action-recall on packages`。这个模式只将 packages 下一级子目录的 package.json 提供给回放程序。可以尝试下面的问题。
 
 > 用 codemode 和 Node fs 同步读取 packages 下每个一级子目录的 package.json。内部包由 name 确定，只计算 dependencies。打印一个整数。内部直接依赖一共有多少条有向边？
 
+## Pi 跨工具工作流
+
+在空目录安装包后试用内置的三个模拟接口。这里使用两个网点的合成金额，不用登录店铺。
+
+```sh
+npx --no-install action-recall on tools orders refunds costs
+pkg="$PWD/node_modules/action-recall"
+SHOP_DAY=1 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_save 汇总所有网点的订单金额减退款和成本，返回利润。'
+SHOP_DAY=2 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_run 按同一口径计算今天的利润。'
+npx --no-install action-recall list
+```
+
+两天分别应得到 7 和 14。用 list 检查复用次数。示例明确要求使用工具，基准测试让模型自行选择。要在 Pi REPL 内调用工作流，在 tools 模式同时加载 pi/src/index.ts 和 loop/index.ts 以及业务扩展。
+
+换用自己的工具时，先加载可信的 Pi 扩展，只有明确允许、可用空对象调用、返回单条 JSON 文本的只读工具才能参与。白名单由你维护，插件无法判定工具有没有写入副作用。不要加入支付、发信、删除、通用命令或敏感数据接口。每次最多八个不同来源，合计 2 MiB，逐个通过 Pi 的权限检查。程序在 QuickJS 里用 data.工具名读取解析后的结果。工具失败时由主模型接手，之前的读取可能已发生。切换账号或工具语义时使用不同目录。
+
+[助手实测和逐题数据](benchmarks/workflows/README.md)
+
+[三轮混合工作区复测](benchmarks/repeatability/README.md) 中，小表开启工作流后更贵，大表节省包含合并调用的收益。建议先在自己的任务上比较。
+
 ## 管理
 
-以下命令接在 `npx --no-install repl-memory` 后面。
+以下命令接在 `npx --no-install action-recall` 后面。
 
 | 命令 | 作用 |
 |---|---|
@@ -62,7 +111,7 @@ echo '{"rows":[10,4],"limit":0}' > data.json
 | export | 将含代码、描述的 JSON 输出到终端 |
 | clear --yes | 清空当前目录全部模式的记录 |
 
-卸载前如需删除数据，先清空。移除 OpenCode 配置或停止使用 Pi 的 -e，然后执行 `npm uninstall repl-memory`。修改模式后请开启新会话。
+卸载前如需删除数据，先清空。移除 OpenCode 配置或停止使用 Pi 的 -e，然后执行 `npm uninstall action-recall`。修改模式后请开启新会话。
 
 ## 先了解这些限制
 
@@ -72,36 +121,6 @@ echo '{"rows":[10,4],"limit":0}' > data.json
 - 回放使用受限的 QuickJS 和虚拟文件接口。普通 REPL 仍有当前用户权限。只在可信环境运行。不要用它替代生产审批、财务校验或安全控制。
 - OpenCode 1.x 以附加工具方式运行，老版 Bun 使用 Node 子进程。上游 v2 接口仅通过模拟宿主钩子验证，尚未实测完整 v2 客户端。
 
-## Pi 的传统工具模式（可选）
+## 来源与版本
 
-如果想保留原生 read 和 bash，使用下面的入口代替前面的 REPL 入口。文件模式只加载一种入口。先在可信项目根目录安装本包，打开 data 模式。
-
-```sh
-npx --no-install repl-memory on data
-pi -e "$PWD/node_modules/repl-memory/loop/index.ts" --tools read,bash,memory_save,memory_run
-```
-
-- memory_save 让主控提交一段独立的同步 JavaScript。受限执行器运行两次，一致时返回本次整数并保存，标签来自用户请求的最后一句。
-- memory_run 按当前候选编号对新输入重算。主控也可以跳过这两个工具。
-- 两个入口共用同一工作目录的历史库。比较效果时请使用不同目录。关闭记忆会禁用保存与重算，普通工具仍可工作。要移除额外工具，请停止加载此入口。
-- 仅在 Pi 中验证了此模式。OpenCode 入口保持不变。
-
-## Pi 跨工具工作流
-
-在空目录安装包后试用内置的三个模拟接口。这里使用两个网点的合成金额，不用登录店铺。
-
-```sh
-npx --no-install repl-memory on tools orders refunds costs
-pkg="$PWD/node_modules/repl-memory"
-SHOP_DAY=1 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_save 汇总所有网点的订单金额减退款和成本，返回利润。'
-SHOP_DAY=2 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_run 按同一口径计算今天的利润。'
-npx --no-install repl-memory list
-```
-
-两天分别应得到 7 和 14。用 list 检查复用次数。示例明确要求使用工具，基准测试让模型自行选择。要在 Pi REPL 内调用工作流，在 tools 模式同时加载 pi/src/index.ts 和 loop/index.ts 以及业务扩展。
-
-换用自己的工具时，先加载可信的 Pi 扩展，只有明确允许、可用空对象调用、返回单条 JSON 文本的只读工具才能参与。白名单由你维护，插件无法判定工具有没有写入副作用。不要加入支付、发信、删除、通用命令或敏感数据接口。每次最多八个不同来源，合计 2 MiB，逐个通过 Pi 的权限检查。程序在 QuickJS 里用 data.工具名读取解析后的结果。工具失败时由主模型接手，之前的读取可能已发生。切换账号或工具语义时使用不同目录。
-
-[助手实测和逐题数据](benchmarks/workflows/README.md)
-
-[三轮混合工作区复测](benchmarks/repeatability/README.md) 中，小表开启工作流后更贵，大表节省包含合并调用的收益。建议先在自己的任务上比较。
+原项目名为 REPL Memory。沿用原存储目录，历史实验保留当时名称。REPL 入口基于[FibonaAI REPL Mode](https://github.com/FibonaAI/repl-mode) (MIT).

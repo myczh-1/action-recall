@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {write} from '../lib/memory.mjs'
-const tmp=fs.mkdtempSync(join(tmpdir(),'repl-memory-v2-'))
+const tmp=fs.mkdtempSync(join(tmpdir(),'action-recall-v2-'))
 if(!process.env.REPL_TEST_CHILD){
  const r=Bun.spawnSync([process.execPath,import.meta.path],{env:{...process.env,HOME:tmp,REPL_TEST_CHILD:'1'},stdout:'inherit',stderr:'inherit'})
  fs.rmSync(tmp,{recursive:true,force:true})

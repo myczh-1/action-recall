@@ -16,6 +16,6 @@ else if(cmd==='list'||!cmd){
 }else if(cmd==='export'){console.log(JSON.stringify(state,null,2));process.exit(0)}
 else if(cmd==='remove'&&state.entries.some(e=>e.id===arg))state.entries=state.entries.filter(e=>e.id!==arg)
 else if(cmd==='clear'&&arg==='--yes')state.entries=[]
-else{console.error('repl-memory on packages|data or on tools NAME ... / off / list / remove ID / export / clear --yes');process.exit(1)}
+else{console.error('action-recall on packages|data or on tools NAME ... / off / list / remove ID / export / clear --yes');process.exit(1)}
 write(cwd,state)
 console.log('Mode:',state.mode,'Entries:',state.entries.length)

@@ -4,7 +4,11 @@ import {begin,capture,use} from './lib/memory.mjs'
 import {z} from 'zod'
 
 // OpenCode 1.x has add-on tools, but no v2 catalog transformer.
-async function server({directory}){
+async function server({directory},options){
+  if(options?.mode==='loop'){
+    const {fileTools}=await import('./lib/opencode-loop.mjs')
+    return fileTools({directory})
+  }
   const sessions=new Map()
   function get(id){
     if(!sessions.has(id))sessions.set(id,{})
@@ -47,4 +51,4 @@ async function server({directory}){
     }
   }
 }
-export default {id:'repl-memory',setup:v2.setup,server}
+export default {id:'action-recall',setup:v2.setup,server}
