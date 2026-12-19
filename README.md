@@ -67,3 +67,5 @@ This optional Pi extension exposes two tools. The agent can calculate and save s
 In an empty directory with the package installed, try the [two-day shop example](README.zh-CN.md#pi-跨工具工作流). Run `npx --no-install repl-memory on tools orders refunds costs` and load both the shop extension and the loop entry. Only in tools mode you may also load the Pi REPL entry. Expect 7 and 14 on the two days. Check the use count with `list`.
 
 Allow only trusted read-only Pi tools that take an empty object and return one JSON text block. Names do not enforce read-only behavior. Never allow general commands, writes, or sensitive feeds. Use separate directories for separate accounts. Up to eight distinct calls run sequentially through Pi checks, with a combined 2 MiB input limit. QuickJS sees parsed values under data.NAME. Earlier reads can occur before a failure. The two-run validation repeats only the computation. [Assistant results](benchmarks/workflows/README.md)
+
+[Repeated trials](benchmarks/repeatability/README.md) found higher costs on small inputs. Large-input savings included batching. Check your own workload before enabling memory.
