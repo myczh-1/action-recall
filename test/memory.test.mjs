@@ -107,8 +107,59 @@ test('filter on host exposure and allowlist before taking three newest workflows
  const tools=['direct','codemode','deferred','hidden','model-only','direct','direct'].map((exposure,i)=>({name:'t'+i,exposure}))
  const available=callableNames(tools,['t0','t3','t4','t6'])
  assert.deepEqual([...available],['t0','t1','t2','t6'])
- const entries=[['t0'],['t1'],['t2'],['t0','t2'],['t3'],['t4'],['t0','t5'],['t6']].map((names,id)=>({names,id,mode:'tools'}))
- write(cwd,{mode:'tools',allowed:['t0','t1','t2','t3','t4','t5'],entries})
- assert.deepEqual(menuFor(cwd,available).map(e=>e.id),[3,2,1])
+ const {workflow}=await import('../lib/workflow.mjs')
+ const ctx={cwd,tools,async executeTool(){return {result:{content:[{type:'text',text:'1'}]}}}}
+ write(cwd,{mode:'tools',allowed:tools.map(t=>t.name),entries:[]})
+ for(const [id,names] of [['t0'],['t1'],['t2'],['t0','t2'],['t3'],['t4'],['t0','t5'],['t6']].entries()){
+   await workflow(ctx,{names,label:String(id),code:'console.log(1)'},true)
+ }
+ cli(cwd,'on','tools','t0','t1','t2','t3','t4','t5')
+ assert.deepEqual(menuFor(cwd,available).map(e=>e.label),['3','2','1'])
  assert.deepEqual(menuFor(cwd,new Set()),[])
+})
+
+test('corrupt, altered, legacy and future stores fail closed without rewriting',async()=>{
+ const {menuFor}=await import('../lib/workflow.mjs')
+ const {createHash}=await import('node:crypto')
+ const cwd=dir('corrupt')
+ cli(cwd,'on','data')
+ fs.writeFileSync(path.join(cwd,'data.json'),'{"n":7}')
+ const t=begin(cwd,'first')
+ await use(t,code)
+ assert.equal(await capture(t,code,'7'),true)
+ const turn=begin(cwd,'repeat'),s=read(cwd)
+ const file=path.join(tmp,'.repl-memory',createHash('sha256').update(fs.realpathSync(cwd)).digest('hex')+'.json')
+ for(const raw of ['{','null',JSON.stringify({...s,format:undefined}),JSON.stringify({...s,format:42}),
+   JSON.stringify({...s,runtime:'0'}),JSON.stringify({...s,entries:[null]}),
+   JSON.stringify({...s,entries:[{...s.entries[0],code:'console.log(123)'}]})]){
+  fs.writeFileSync(file,raw)
+  assert.equal(begin(cwd,'test'),null)
+  assert.deepEqual(menuFor(cwd,new Set()),[])
+  assert.match(await use(turn,'reuse(0)'),/unavailable/)
+  assert.equal(fs.readFileSync(file,'utf8'),raw)
+ }
+ const backup=cli(cwd,'archive','--yes').trim().slice('Backup: '.length)
+ assert.equal(JSON.parse(fs.readFileSync(backup)).entries[0].code,'console.log(123)')
+ assert.equal(read(cwd).mode,'off')
+})
+
+test('tool replay handles size changes, rejects drift and never counts failed reads',async()=>{
+ const {workflow,menuFor}=await import('../lib/workflow.mjs')
+ const cwd=dir('drift')
+ cli(cwd,'on','tools','sales')
+ let rows=[[4,7]]
+ const ctx={cwd,tools:[{name:'sales'}],async executeTool(){
+  return {result:{content:[{type:'text',text:JSON.stringify(rows)}]}}
+ }}
+ const plan={names:['sales'],label:'sum',code:'console.log(data.sales.reduce((s,r)=>s+r[1],0))'}
+ assert.equal(await workflow(ctx,plan,true),'7')
+ const [saved]=menuFor(cwd,new Set(plan.names))
+ rows=Array(50000).fill([1,2])
+ assert.equal(await workflow(ctx,saved,false),'100000')
+ for(rows of [[[4,'7']],[[4]],[[4,null]],[[4,7],[5]],{total:7},Array(400000).fill([1,2])]){
+  await assert.rejects(workflow(ctx,saved,false),/Input shape changed|Invalid tool result/)
+ }
+ assert.equal(read(cwd).entries[0].uses,1)
+ rows=[]
+ assert.equal(await workflow(ctx,saved,false),'0')
 })

@@ -4,6 +4,8 @@
 
 **Save the calculation. Run it on fresh data.** Give Pi or OpenCode a reusable, read-only workflow. When you ask for today's profit, the workflow fetches orders, refunds and costs again. The model gets the total without reading every row.
 
+[Replay audit and failure cases](benchmarks/replay/README.md) · This checkout requires a new memory store. Archive older stores with `action-recall archive --yes` before re-enabling. Node major changes also invalidate stored programs.
+
 ## 47.04% lower estimated API cost on large tables
 
 | Pi Agent Loop | Model requests | Correct totals | Estimated cost with caching |

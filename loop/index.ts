@@ -6,7 +6,9 @@ import { fileHint,saveDescription,saveCalculation } from '../lib/file-tools.mjs'
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 
 export default function memoryTools(pi: ExtensionAPI) {
-  if(read(process.cwd()).mode==='tools')return registerWorkflow(pi)
+  let mode
+  try{mode=read(process.cwd()).mode}catch{return}
+  if(mode==='tools')return registerWorkflow(pi)
   let turn:ReturnType<typeof begin>
   const result=(text:string)=>({content:[{type:'text' as const,text}],details:{}})
   pi.on('before_agent_start',(event,ctx)=>{

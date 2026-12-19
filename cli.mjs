@@ -1,7 +1,16 @@
 #!/usr/bin/env node
-import {read,write} from './lib/memory.mjs'
-const cwd=process.cwd(),state=read(cwd)
+import {archive,read,write} from './lib/memory.mjs'
+const cwd=process.cwd()
 const [cmd,arg]=process.argv.slice(2)
+if(cmd==='archive'&&arg==='--yes'){
+  console.log('Backup:',archive(cwd))
+  process.exit(0)
+}
+let state
+try{state=read(cwd)}catch{
+  console.error('Unreadable or incompatible memory. Preserve it with action-recall archive --yes, then enable again.')
+  process.exit(1)
+}
 if(cmd==='on'&&['packages','data'].includes(arg))state.mode=arg
 else if(cmd==='on'&&arg==='tools'&&process.argv[4]){
   const names=process.argv.slice(4)

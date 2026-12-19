@@ -14,7 +14,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: |
-          for suite in benchmarks benchmarks/workflows benchmarks/repeatability benchmarks/tool-filter; do
+          for suite in benchmarks benchmarks/workflows benchmarks/repeatability benchmarks/tool-filter benchmarks/replay; do
             python3 -B "$suite/check.py"
           done
           python3 -B benchmarks/online/run.py --rounds 3
