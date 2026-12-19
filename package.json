@@ -1,13 +1,14 @@
 {
   "name": "repl-memory",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "description": "Opt-in, per-project replay of read-only REPL calculations for Pi and OpenCode",
   "type": "module",
   "license": "MIT",
   "main": "./opencode.mjs",
   "exports": {
     ".": "./opencode.mjs",
-    "./pi": "./pi/src/index.ts"
+    "./pi": "./pi/src/index.ts",
+    "./loop": "./loop/index.ts"
   },
   "pi": {
     "extensions": [
@@ -24,7 +25,8 @@
     "cli.mjs",
     "opencode.mjs",
     "NOTICE",
-    "README.zh-CN.md"
+    "README.zh-CN.md",
+    "loop"
   ],
   "engines": {
     "node": ">=22.19.0"

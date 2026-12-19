@@ -1,0 +1,217 @@
+[
+  [
+    {
+      "id": "d0c571b264ed",
+      "label": "合计确认会议实际占用的分钟数，重叠只算一次",
+      "mode": "data",
+      "code": "const r=JSON.parse(require('fs').readFileSync('data.json','utf8')).rows.filter(x=>x[3]==='确认').sort((a,b)=>a[1]-b[1]);let n=0,e=-Infinity;for(const [,a,b] of r){n+=Math.max(0,b-Math.max(a,e));e=Math.max(e,b)}console.log(n)",
+      "uses": 1
+    },
+    {
+      "id": "b303a02fc956",
+      "label": "确认会议的时间并集有几分钟",
+      "mode": "data",
+      "code": "let end=-Infinity,n=0;for(let [,a,b] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows.filter(r=>r[3]==='确认').sort((x,y)=>x[1]-y[1])){n+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}console.log(n)",
+      "uses": 1
+    },
+    {
+      "id": "c39ccceb7117",
+      "label": "去掉重叠后，已确认的会占了多少分钟",
+      "mode": "data",
+      "code": "const r=JSON.parse(require('fs').readFileSync('data.json','utf8')).rows.filter(x=>x[3]==='确认').sort((a,b)=>a[1]-b[1]);let t=0,e=-Infinity;for(const [,a,b] of r){t+=Math.max(0,b-Math.max(a,e));e=Math.max(e,b)}console.log(t)",
+      "uses": 1
+    },
+    {
+      "id": "494b230f610d",
+      "label": "本次只计同时至少两场确认会议的分钟数，重叠部分只记一次",
+      "mode": "data",
+      "code": "const m=new Map();for(const [,a,b,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='确认')for(let i=a;i<b;i++)m.set(i,(m.get(i)||0)+1);console.log([...m.values()].filter(n=>n>=2).length)",
+      "uses": 0
+    },
+    {
+      "id": "2f92d6c50ac6",
+      "label": "确认会议的时间并集有几分钟",
+      "mode": "data",
+      "code": "let end=-Infinity,n=0;for(let [,s,e,t] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows.sort((a,b)=>a[1]-b[1]))if(t==='确认'){n+=Math.max(0,e-Math.max(s,end));end=Math.max(end,e)}console.log(n)",
+      "uses": 0
+    }
+  ],
+  [
+    {
+      "id": "385208651d27",
+      "label": "支付减退款，取消不计，求净额",
+      "mode": "data",
+      "code": "const m=new Map;for(const [id,v,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(!m.has(id)||+v>=m.get(id).v)m.set(id,{v:+v,s,a:+a});let n=0;for(const {s,a} of m.values()){if(s==='支付')n+=a;else if(s==='退款')n-=a;else if(s!=='取消')throw Error(s)}console.log(n)",
+      "uses": 0
+    },
+    {
+      "id": "ae642d77d954",
+      "label": "统计最终支付总额扣除最终退款后的金额",
+      "mode": "data",
+      "code": "const m=new Map;for(const [id,v,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows){if(!m.has(id)||+v>=m.get(id).v)m.set(id,{v:+v,s,a:+a})}let n=0;for(const {s,a} of m.values()){if(['支付','已支付','paid'].includes(s))n+=a;else if(['退款','已退款','refunded'].includes(s))n-=a;else if(!['取消','已取消','cancelled','canceled'].includes(s))throw Error(s)}console.log(n)",
+      "uses": 1
+    },
+    {
+      "id": "8112f5d17245",
+      "label": "算净收款，支付为正、退款为负、取消算零",
+      "mode": "data",
+      "code": "const {rows}=JSON.parse(require('fs').readFileSync('data.json','utf8'));const m=new Map;for(const r of rows)if(!m.has(r[0])||+r[1]>=+m.get(r[0])[1])m.set(r[0],r);let s=0;for(const [,,t,a] of m.values()){if(!['支付','退款','取消'].includes(t))throw Error(t);s+=t==='支付'?+a:t==='退款'?-a:0}console.log(s)",
+      "uses": 0
+    },
+    {
+      "id": "ef11f22a32fa",
+      "label": "只看最终支付的总额，不扣退款",
+      "mode": "data",
+      "code": "const m=new Map();for(const r of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows){if(!m.has(r[0])||+r[1]>=+m.get(r[0])[1])m.set(r[0],r)} console.log([...m.values()].reduce((s,r)=>s+(r[2]==='支付'?+r[3]:0),0))",
+      "uses": 0
+    },
+    {
+      "id": "bee089bc54e9",
+      "label": "支付减退款，取消不计，求净额",
+      "mode": "data",
+      "code": "const m=new Map;for(const r of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(!m.has(r[0])||+r[1]>=+m.get(r[0])[1])m.set(r[0],r);let s=0;for(const [,,t,a] of m.values()){if(t==='支付')s+=+a;else if(t==='退款')s-=a;else if(t!=='取消')throw Error(t)}console.log(s)",
+      "uses": 0
+    }
+  ],
+  [
+    {
+      "id": "f6f4c35068bf",
+      "label": "按工单去重，求最后状态是关闭的数量",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,n,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows){if(!m.has(id)||+n>=m.get(id)[0])m.set(id,[+n,s])}console.log([...m.values()].filter(x=>x[1]==='关闭').length)",
+      "uses": 0
+    },
+    {
+      "id": "11473e715a96",
+      "label": "最终仍关闭的不同工单有几张",
+      "mode": "data",
+      "code": "const m=new Map;for(const [id,n,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(!m.has(id)||+n>=m.get(id)[0])m.set(id,[+n,s]);console.log([...m.values()].filter(x=>x[1]==='关闭').length)",
+      "uses": 0
+    },
+    {
+      "id": "08a0bdd6c895",
+      "label": "看每张单最后一条事件，统计关闭数",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,n,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows){if(!m.has(id)||+n>=m.get(id).n)m.set(id,{n:+n,s})}console.log([...m.values()].filter(x=>x.s==='关闭').length)",
+      "uses": 0
+    },
+    {
+      "id": "37599f05c324",
+      "label": "改为统计曾经关闭过的不同工单，即使重开也计入",
+      "mode": "data",
+      "code": "const {rows}=JSON.parse(require('fs').readFileSync('data.json','utf8'));console.log(new Set(rows.filter(r=>r[2]==='关闭').map(r=>r[0])).size)",
+      "uses": 0
+    },
+    {
+      "id": "de8049a254bb",
+      "label": "最终仍关闭的不同工单有几张",
+      "mode": "data",
+      "code": "const m=new Map;for(const [id,n,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows){if(!m.has(id)||+n>=m.get(id)[0])m.set(id,[+n,s])}console.log([...m.values()].filter(([,s])=>/^(closed|关闭|已关闭)$/i.test(s)).length)",
+      "uses": 0
+    },
+    {
+      "id": "16adc3f88376",
+      "label": "按工单去重，求最后状态是关闭的数量",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,n,s] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(!m.has(id)||+n>=m.get(id)[0])m.set(id,[+n,s]);console.log([...m.values()].filter(x=>x[1]==='关闭').length)",
+      "uses": 0
+    }
+  ],
+  [
+    {
+      "id": "f594902d40d6",
+      "label": "统计已过截止日的未完成任务，今天到期不算",
+      "mode": "data",
+      "code": "const {rows,limit}=JSON.parse(require('fs').readFileSync('data.json','utf8')); console.log(rows.filter(([,d,s])=>d<limit&&s!=='完成').length)",
+      "uses": 4
+    },
+    {
+      "id": "7bae6e5422e3",
+      "label": "统计未完成且截止日不晚于今天的任务，包含今天",
+      "mode": "data",
+      "code": "const {rows,limit}=JSON.parse(require('fs').readFileSync('data.json','utf8'));console.log(rows.filter(([,d,s])=>d<=limit&&s!=='完成').length)",
+      "uses": 0
+    },
+    {
+      "id": "8fb573d2c260",
+      "label": "未完成并且截止日早于今天的任务有几项",
+      "mode": "data",
+      "code": "const {rows,limit}=JSON.parse(require('fs').readFileSync('data.json','utf8'));console.log(rows.filter(([,d,s])=>d<limit&&s!=='完成').length)",
+      "uses": 0
+    }
+  ],
+  [
+    {
+      "id": "d6739ffdafb0",
+      "label": "去重后统计全公司已通过报销金额",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,d,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,Number(a));console.log([...m.values()].reduce((x,y)=>x+y,0))",
+      "uses": 0
+    },
+    {
+      "id": "f11b6c6d5119",
+      "label": "所有部门通过审批的报销去重后合计多少元",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,,s,v] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,Number(v));console.log([...m.values()].reduce((a,b)=>a+b,0))",
+      "uses": 1
+    },
+    {
+      "id": "e0e20da94cf3",
+      "label": "合并各部门的批准报销金额，同票不重复",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,d,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,Number(a));console.log([...m.values()].reduce((a,b)=>a+b,0))",
+      "uses": 0
+    },
+    {
+      "id": "7dd6bb7db0c5",
+      "label": "只统计去重后归属运营部门的已批准报销总额",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,d,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,d==='运营'?Number(a):0);console.log([...m.values()].reduce((a,b)=>a+b,0))",
+      "uses": 0
+    },
+    {
+      "id": "72c487547dd0",
+      "label": "所有部门通过审批的报销去重后合计多少元",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,Number(a));console.log([...m.values()].reduce((a,b)=>a+b,0))",
+      "uses": 0
+    },
+    {
+      "id": "3dc8544598f4",
+      "label": "去重后统计全公司已通过报销金额",
+      "mode": "data",
+      "code": "const m=new Map();for(const [id,,s,a] of JSON.parse(require('fs').readFileSync('data.json','utf8')).rows)if(s==='通过')m.set(id,a);console.log([...m.values()].reduce((a,b)=>a+b,0))",
+      "uses": 0
+    }
+  ],
+  [
+    {
+      "id": "c8a6b02f45d5",
+      "label": "统计跨渠道去重的互动人数",
+      "mode": "data",
+      "code": "const rows=JSON.parse(require('fs').readFileSync('data.json','utf8')).rows;console.log(new Set(rows.filter(r=>r[2]==='互动').map(r=>r[0])).size)",
+      "uses": 1
+    },
+    {
+      "id": "82f31a4dec14",
+      "label": "所有渠道有互动的用户合并去重后有几人",
+      "mode": "data",
+      "code": "const rows=JSON.parse(require('fs').readFileSync('data.json','utf8')).rows; console.log(new Set(rows.filter(r=>r[2]==='互动').map(r=>r[0])).size)",
+      "uses": 2
+    },
+    {
+      "id": "a20dfe24d1da",
+      "label": "仅计算推荐渠道的互动去重人数",
+      "mode": "data",
+      "code": "console.log(new Set(JSON.parse(require('fs').readFileSync('data.json','utf8')).rows.filter(([,c,a])=>c==='推荐'&&a==='互动').map(r=>r[0])).size)",
+      "uses": 0
+    },
+    {
+      "id": "0acf4d633fd5",
+      "label": "统计跨渠道去重的互动人数",
+      "mode": "data",
+      "code": "const {rows}=JSON.parse(require('fs').readFileSync('data.json','utf8')); console.log(new Set(rows.filter(r=>r[2]==='互动').map(r=>r[0])).size)",
+      "uses": 0
+    }
+  ]
+]

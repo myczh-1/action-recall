@@ -17,3 +17,7 @@ First five tags had identical answers within each project. We added two older ta
 A 17/21, B 21/21. Uniform estimates use $8/M input and $40/M output, excluding cache effects, hardware and maintenance. Each arm made 43 API requests. A conservative reservation stopped both arms during zero-based task 17, then both restarted that task. Usage line 35 in each arm is the partial request, charged to that task. Including it saves 11.18% overall and 11.17% on the 17 mutually correct pairs. Counting only completed sessions gives 10.68% and 10.55%. The first six fresh implementations across two workspaces cost 2.00% more. Reuse occurred in 15 subsequent tasks. These are repeated measurements of three metrics, not independent samples of general development work.
 
 From the repository root, run `python3 benchmarks/check.py` to audit scores offline. Optional independent verification with Python 3.11+ uses `python3 benchmarks/fetch.py` then `python3 benchmarks/check.py --snapshots`. The downloader checks the recorded archive hashes and only extracts package manifests. Upstream archive repacking can change hashes. The A/B directories contain generated code for inspection. No audit command runs it. No model calls are needed to check the records.
+
+## Assistant follow-up
+
+The [four-arm assistant experiment](assistant/README.md) compares REPL and ordinary tool calls, each with and without memory. It uses synthetic data, unlike the versioned manifests above. No API credentials are required to audit either study.

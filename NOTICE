@@ -4,3 +4,4 @@ Both src/index entry points modified to integrate opt-in capture and replay.
 OpenCode 1.x adapter, memory engine and CLI added in this distribution.
 The OpenCode runtime selects a Node child on older Bun versions lacking node:repl support.
 External dependencies are installed separately under their own licenses.
+The optional Pi memory_save and memory_run tools in loop/ are an alternative to the REPL entry.

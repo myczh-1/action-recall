@@ -13,8 +13,9 @@ This is an unpublished release candidate. Keep the Git remote and npm namespace 
 With the target CLI on PATH, run the following from the source checkout after packaging. Each run creates a fresh directory, installs the archive, configures a local model stub, starts two host processes and checks 7 followed by 14 and a reuse call. Host dependency downloads may require registry access. No model key is needed. The installed package needs Node on PATH.
 
 ```sh
-python3 test/host-smoke.py pi repl-memory-0.1.0-rc.1.tgz
-python3 test/host-smoke.py opencode repl-memory-0.1.0-rc.1.tgz
+python3 test/host-smoke.py pi repl-memory-0.1.0-rc.2.tgz
+python3 test/host-smoke.py loop repl-memory-0.1.0-rc.2.tgz
+python3 test/host-smoke.py opencode repl-memory-0.1.0-rc.2.tgz
 ```
 
 The OpenCode 1.x smoke test covers tool execution and the handoff, not a model's willingness to choose a script. Only the Pi benchmark used live cloud inference.

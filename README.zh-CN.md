@@ -12,7 +12,7 @@
 
 ```sh
 npm init -y
-npm install --save-dev ./repl-memory-0.1.0-rc.1.tgz
+npm install --save-dev ./repl-memory-0.1.0-rc.2.tgz
 echo '{"rows":[3,4],"limit":0}' > data.json
 npx --no-install repl-memory on data
 ```
@@ -69,3 +69,19 @@ echo '{"rows":[10,4],"limit":0}' > data.json
 - 保存的源码与截取的提问文字以明文放在用户目录的 .repl-memory 中。描述和工具返回值可能传给主模型。禁止用于含敏感资料或密钥的任务。导出文件请自行保管。
 - 回放使用受限的 QuickJS 和虚拟文件接口。普通 REPL 仍有当前用户权限。只在可信环境运行。不要用它替代生产审批、财务校验或安全控制。
 - OpenCode 1.x 以附加工具方式运行，老版 Bun 使用 Node 子进程。上游 v2 接口仅通过模拟宿主钩子验证，尚未实测完整 v2 客户端。
+
+## Pi 的传统工具模式（可选）
+
+如果想保留原生 read 和 bash，使用下面的入口代替前面的 REPL 入口。请勿在同一会话加载两种入口。先在可信项目根目录安装本包，打开 data 模式。
+
+```sh
+npx --no-install repl-memory on data
+pi -e "$PWD/node_modules/repl-memory/loop/index.ts" --tools read,bash,memory_save,memory_run
+```
+
+- memory_save 让主控提交一段独立的同步 JavaScript。受限执行器运行两次，一致时返回本次整数并保存，标签来自用户请求的最后一句。
+- memory_run 按当前候选编号对新输入重算。主控也可以跳过这两个工具。
+- 两个入口共用同一工作目录的历史库。比较效果时请使用不同目录。关闭记忆会禁用保存与重算，普通工具仍可工作。要移除额外工具，请停止加载此入口。
+- 仅在 Pi 中验证了此模式。OpenCode 入口保持不变。
+
+[四组日常助手对照](benchmarks/assistant/README.md) 单独记录了完成数字计算与交接说明的总成本。依赖审计的节费比例不能外推到助手场景。

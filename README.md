@@ -11,7 +11,7 @@ Release candidate. Based on [FibonaAI REPL Mode](https://github.com/FibonaAI/rep
 Use Node 22.19+ (tested with Node 24), npm and a configured host. From a trusted project, install the downloaded archive. No registry release is required.
 
 ```sh
-npm install --save-dev ./repl-memory-0.1.0-rc.1.tgz
+npm install --save-dev ./repl-memory-0.1.0-rc.2.tgz
 npx --no-install repl-memory on packages
 ```
 
@@ -51,3 +51,15 @@ Run `npx --no-install repl-memory list` to see captured labels, IDs and replay c
 On 21 paired Pi dependency audits, 17 pairs were correct on both sides. Those pairs used 11.17% less estimated API spend at uniform uncached rates. The six initial tasks cost 2.00% more. This was a small, deliberately repetitive test using real manifest snapshots, not a general coding benchmark. See the [limits and accounting](benchmarks/README.md).
 
 Run `npm test` with Node, `bun test/v2-smoke.mjs` for the optional Bun harness and `python3 benchmarks/check.py` for the recorded scores. License and changes are listed in LICENSE and NOTICE.
+
+## Pi with ordinary tool calls
+
+As an alternative to the REPL entry, opt in with `npx --no-install repl-memory on data` and launch:
+
+```sh
+pi -e "$PWD/node_modules/repl-memory/loop/index.ts" --tools read,bash,memory_save,memory_run
+```
+
+This optional Pi extension exposes two tools. The agent can calculate and save standalone synchronous JavaScript in the restricted replay environment with `memory_save`, or recalculate a listed metric with `memory_run`. The two entries share a store within a directory. Do not load both together. Use separate directories for benchmarks. Disable memory with `off` and drop this entry to remove the tools. Ordinary shell commands retain user permissions.
+
+The separate [assistant benchmark](benchmarks/assistant/README.md) compares both interfaces with memory disabled and enabled. Use its measured costs and capture rates before opting in for summary tasks.
