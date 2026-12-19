@@ -1,6 +1,6 @@
 {
   "name": "repl-memory",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "description": "Opt-in, per-project replay of read-only REPL calculations for Pi and OpenCode",
   "type": "module",
   "license": "MIT",
@@ -26,7 +26,8 @@
     "opencode.mjs",
     "NOTICE",
     "README.zh-CN.md",
-    "loop"
+    "loop",
+    "examples/shop.ts"
   ],
   "engines": {
     "node": ">=22.19.0"

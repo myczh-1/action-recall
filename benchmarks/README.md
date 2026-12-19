@@ -20,4 +20,4 @@ From the repository root, run `python3 benchmarks/check.py` to audit scores offl
 
 ## Assistant follow-up
 
-The [four-arm assistant experiment](assistant/README.md) compares REPL and ordinary tool calls, each with and without memory. It uses synthetic data, unlike the versioned manifests above. No API credentials are required to audit either study.
+The [four-arm assistant experiment](workflows/README.md) compares REPL and ordinary tool calls, each with and without memory. It uses synthetic data, unlike the versioned manifests above. No API credentials are required to audit either study.

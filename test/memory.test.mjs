@@ -58,3 +58,39 @@ test('stable selection under list changes, stale id refused',async()=>{
  cli(p,'clear','--yes')
  assert.match(await use(a,'reuse(0)'),/unavailable/)
 })
+test('several cells reuse current input, not a prior preview',async()=>{
+ const p=dir('cells'),f=path.join(p,'data.json')
+ fs.writeFileSync(f,'{"n":3}')
+ cli(p,'on','data')
+ const t=begin(p,'metric')
+ for(const [src,output,match] of [["const a=JSON.parse(require('fs').readFileSync('data.json')).n;console.log('preview')",'preview',false],['const b=a+2','',false],['console.log(b*2)','10',true]]){
+   await use(t,src)
+   assert.equal(await capture(t,src,output),match)
+ }
+ fs.writeFileSync(f,'{"n":5}')
+ assert.equal(await use(begin(p,'metric'),'reuse(0)'),'14')
+})
+test('workflow checks every permission before access and re-fetches JSON',async()=>{
+ const {workflow,menuFor}=await import('../lib/workflow.mjs')
+ const cwd=dir('flows'),names=['orders','refunds'],values={orders:50,refunds:11}
+ const calls=[]
+ const ctx={cwd,tools:names.map(name=>({name})),async executeTool(name){
+   calls.push(name)
+   return {result:{content:[{type:'text',text:JSON.stringify(values[name])}]}}
+ }}
+ const plan={names,label:'net',code:'console.log(data.orders-data.refunds)'}
+ cli(cwd,'on','tools',...names)
+ await assert.rejects(workflow(ctx,{...plan,names:['orders','other']},true))
+ assert.deepEqual(calls,[])
+ assert.equal(await workflow(ctx,plan,true),'39')
+ assert.deepEqual(calls,names)
+ values.orders=90
+ const saved=menuFor(cwd)[0]
+ assert.equal(await workflow(ctx,saved,false),'79')
+ assert.deepEqual(calls,[...names,...names])
+ ctx.executeTool=async()=>({isError:true,result:{content:[]}})
+ await assert.rejects(workflow(ctx,saved,false))
+ cli(cwd,'off')
+ await assert.rejects(workflow(ctx,saved,false))
+ assert.equal(menuFor(cwd).length,0)
+})

@@ -11,7 +11,7 @@ Release candidate. Based on [FibonaAI REPL Mode](https://github.com/FibonaAI/rep
 Use Node 22.19+ (tested with Node 24), npm and a configured host. From a trusted project, install the downloaded archive. No registry release is required.
 
 ```sh
-npm install --save-dev ./repl-memory-0.1.0-rc.2.tgz
+npm install --save-dev ./repl-memory-0.1.0-rc.3.tgz
 npx --no-install repl-memory on packages
 ```
 
@@ -41,7 +41,7 @@ Run `npx --no-install repl-memory list` to see captured labels, IDs and replay c
 
 * `on packages` exposes immediate `packages/*/package.json` files to replay. `on data` exposes only `data.json`. Run commands in the same project root. `off` disables memory while retaining entries and the REPL.
 * `remove ID`, `clear --yes` and `export` manage the local store. Export includes source and labels. Keep exports private. One writer per project is recommended.
-* The first cell of a turn must print one integer. The plugin checks it twice in a time-limited QuickJS guest with a small virtual filesystem. A matching cell can be saved before the final assistant reply. Results can be wrong even when repeatable. Unsupported scripts stay on the ordinary REPL path. A failed replay asks the model to write code.
+* File mode can combine up to five consecutive synchronous cells starting at the first one (8192 characters combined). The last must print one integer. Earlier previews are muted. The plugin checks it twice in a time-limited QuickJS guest with a small virtual filesystem. A matching cell can be saved before the final assistant reply. Results can be wrong even when repeatable. Unsupported scripts stay on the ordinary REPL path. A failed replay asks the model to write code.
 * The last three saved entries for the selected mode appear as candidates. Capacity is 48 per project. Inputs are limited to 512 KiB per file, 2 MiB total, and 256 manifests. No network or host module bridge is provided to replay. Ordinary REPL calls still run with user permissions. Use only in trusted directories, without secrets. Do not rely on this for approvals or production changes.
 * Opt-in stores code and a short excerpt of the request in plaintext under `~/.repl-memory`, keyed by real working directory. Labels and tool results may reach your configured provider. There is no separate model account, telemetry or team sync. Removing the npm package does not erase history. Clear it first if desired.
 * To uninstall, remove the host configuration or stop using `-e`, then run `npm uninstall repl-memory`.
@@ -60,6 +60,10 @@ As an alternative to the REPL entry, opt in with `npx --no-install repl-memory o
 pi -e "$PWD/node_modules/repl-memory/loop/index.ts" --tools read,bash,memory_save,memory_run
 ```
 
-This optional Pi extension exposes two tools. The agent can calculate and save standalone synchronous JavaScript in the restricted replay environment with `memory_save`, or recalculate a listed metric with `memory_run`. The two entries share a store within a directory. Do not load both together. Use separate directories for benchmarks. Disable memory with `off` and drop this entry to remove the tools. Ordinary shell commands retain user permissions.
+This optional Pi extension exposes two tools. The agent can calculate and save standalone synchronous JavaScript in the restricted replay environment with `memory_save`, or recalculate a listed metric with `memory_run`. The two entries share a store within a directory. In file mode, load only one entry. Use separate directories for benchmarks. Disable memory with `off` and drop this entry to remove the tools. Ordinary shell commands retain user permissions.
 
-The separate [assistant benchmark](benchmarks/assistant/README.md) compares both interfaces with memory disabled and enabled. Use its measured costs and capture rates before opting in for summary tasks.
+## Pi workflows
+
+In an empty directory with the package installed, try the [two-day shop example](README.zh-CN.md#pi-跨工具工作流). Run `npx --no-install repl-memory on tools orders refunds costs` and load both the shop extension and the loop entry. Only in tools mode you may also load the Pi REPL entry. Expect 7 and 14 on the two days. Check the use count with `list`.
+
+Allow only trusted read-only Pi tools that take an empty object and return one JSON text block. Names do not enforce read-only behavior. Never allow general commands, writes, or sensitive feeds. Use separate directories for separate accounts. Up to eight distinct calls run sequentially through Pi checks, with a combined 2 MiB input limit. QuickJS sees parsed values under data.NAME. Earlier reads can occur before a failure. The two-run validation repeats only the computation. [Assistant results](benchmarks/workflows/README.md)

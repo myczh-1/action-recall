@@ -12,7 +12,7 @@
 
 ```sh
 npm init -y
-npm install --save-dev ./repl-memory-0.1.0-rc.2.tgz
+npm install --save-dev ./repl-memory-0.1.0-rc.3.tgz
 echo '{"rows":[3,4],"limit":0}' > data.json
 npx --no-install repl-memory on data
 ```
@@ -64,7 +64,7 @@ echo '{"rows":[10,4],"limit":0}' > data.json
 
 ## 先了解这些限制
 
-- 开关默认关闭。启用后只尝试保存每轮第一次调用、同步读取文件、打印单个整数的独立代码。QuickJS 使用当前输入重跑两遍，结果与工具输出相同即可收录，不等最终回复或人工确认。重复运行只能证明这一次输出一致。错误的计算也可能被保存。
+- 开关默认关闭。启用后文件模式会尝试把本轮前五段连续成功的同步代码合并，忽略前面打印的预览。需要读取允许的文件，最后一段只打印一个整数，合计不超过 8192 个字符。QuickJS 使用当前输入重跑两遍，结果与工具输出相同即可收录，不等最终回复或人工确认。重复运行只能证明这一次输出一致。错误的计算也可能被保存。
 - 模型只看到当前模式最近三条脚本的简短描述。每个目录最多 48 条，满后停止新增。记录以工作目录真实路径区分，建议同一时间只有一个会话写入。每文件最大 512 KiB，总计 2 MiB，最多 256 份清单。不支持通用代码迁移、任意文件操作或自动部署。
 - 保存的源码与截取的提问文字以明文放在用户目录的 .repl-memory 中。描述和工具返回值可能传给主模型。禁止用于含敏感资料或密钥的任务。导出文件请自行保管。
 - 回放使用受限的 QuickJS 和虚拟文件接口。普通 REPL 仍有当前用户权限。只在可信环境运行。不要用它替代生产审批、财务校验或安全控制。
@@ -72,7 +72,7 @@ echo '{"rows":[10,4],"limit":0}' > data.json
 
 ## Pi 的传统工具模式（可选）
 
-如果想保留原生 read 和 bash，使用下面的入口代替前面的 REPL 入口。请勿在同一会话加载两种入口。先在可信项目根目录安装本包，打开 data 模式。
+如果想保留原生 read 和 bash，使用下面的入口代替前面的 REPL 入口。文件模式只加载一种入口。先在可信项目根目录安装本包，打开 data 模式。
 
 ```sh
 npx --no-install repl-memory on data
@@ -84,4 +84,20 @@ pi -e "$PWD/node_modules/repl-memory/loop/index.ts" --tools read,bash,memory_sav
 - 两个入口共用同一工作目录的历史库。比较效果时请使用不同目录。关闭记忆会禁用保存与重算，普通工具仍可工作。要移除额外工具，请停止加载此入口。
 - 仅在 Pi 中验证了此模式。OpenCode 入口保持不变。
 
-[四组日常助手对照](benchmarks/assistant/README.md) 单独记录了完成数字计算与交接说明的总成本。依赖审计的节费比例不能外推到助手场景。
+## Pi 跨工具工作流
+
+在空目录安装包后试用内置的三个模拟接口。这里使用两个网点的合成金额，不用登录店铺。
+
+```sh
+npx --no-install repl-memory on tools orders refunds costs
+pkg="$PWD/node_modules/repl-memory"
+SHOP_DAY=1 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_save 汇总所有网点的订单金额减退款和成本，返回利润。'
+SHOP_DAY=2 pi -e "$pkg/examples/shop.ts" -e "$pkg/loop/index.ts" --tools orders,refunds,costs,memory_save,memory_run -p '请用 memory_run 按同一口径计算今天的利润。'
+npx --no-install repl-memory list
+```
+
+两天分别应得到 7 和 14。用 list 检查复用次数。示例明确要求使用工具，基准测试让模型自行选择。要在 Pi REPL 内调用工作流，在 tools 模式同时加载 pi/src/index.ts 和 loop/index.ts 以及业务扩展。
+
+换用自己的工具时，先加载可信的 Pi 扩展，只有明确允许、可用空对象调用、返回单条 JSON 文本的只读工具才能参与。白名单由你维护，插件无法判定工具有没有写入副作用。不要加入支付、发信、删除、通用命令或敏感数据接口。每次最多八个不同来源，合计 2 MiB，逐个通过 Pi 的权限检查。程序在 QuickJS 里用 data.工具名读取解析后的结果。工具失败时由主模型接手，之前的读取可能已发生。切换账号或工具语义时使用不同目录。
+
+[助手实测和逐题数据](benchmarks/workflows/README.md)

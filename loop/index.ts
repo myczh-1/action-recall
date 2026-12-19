@@ -1,3 +1,4 @@
+import {registerWorkflow} from './tools.ts'
 import { Type } from 'typebox'
 import { resolve } from 'node:path'
 import { begin, replay, use, read, write } from '../lib/memory.mjs'
@@ -5,6 +6,7 @@ import { createHash } from 'node:crypto'
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 
 export default function memoryTools(pi: ExtensionAPI) {
+  if(read(process.cwd()).mode==='tools')return registerWorkflow(pi)
   let turn:ReturnType<typeof begin>
   const result=(text:string)=>({content:[{type:'text' as const,text}],details:{}})
   pi.on('before_agent_start',(event,ctx)=>{
