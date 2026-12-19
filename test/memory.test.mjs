@@ -16,6 +16,8 @@ test('opt-in, two replays, changed data and CLI',async()=>{
  fs.writeFileSync(data,'{"n":1}')
  assert.equal(begin(p,'n'),null)
  cli(p,'on','data')
+ assert.equal(begin(p,'统计订单数。只输出整数。').label,'统计订单数。只输出整数')
+ assert.notEqual(begin(p,'统计总金额。只输出整数。').label,begin(p,'统计订单数。只输出整数。').label)
  const t=begin(p,'n')
  assert.equal(await use(t,code),null)
  assert.equal(await capture(t,code,'2'),false)
@@ -84,10 +86,14 @@ test('workflow checks every permission before access and re-fetches JSON',async(
  assert.deepEqual(calls,[])
  assert.equal(await workflow(ctx,plan,true),'39')
  assert.deepEqual(calls,names)
+ assert.equal(await workflow(ctx,plan,true),'39')
+ assert.equal(read(cwd).entries[0].uses,0)
+ calls.length=0
  values.orders=90
  const saved=menuFor(cwd,new Set(names))[0]
  assert.equal(await workflow(ctx,saved,false),'79')
- assert.deepEqual(calls,[...names,...names])
+ assert.deepEqual(calls,names)
+ assert.equal(read(cwd).entries[0].uses,1)
  ctx.executeTool=async()=>({isError:true,result:{content:[]}})
  await assert.rejects(workflow(ctx,saved,false))
  cli(cwd,'off')

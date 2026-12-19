@@ -1,10 +1,16 @@
 # Action Recall
 
-[Should I use this?](SHOULD-I-USE.md) Give this standalone Chinese assessment guide to your AI assistant before installing.
+[Should I use this?](SHOULD-I-USE.en.md) Give this standalone assessment guide to your AI assistant before installing.
 
 [中文说明](README.zh-CN.md) · [Research notes in Chinese](docs/article.zh-CN.md) · [Benchmark data](benchmarks/README.md)
 
 **Save a read-only calculation and rerun it on fresh data.** For example, an assistant can save how it queries sales, refunds and costs, then run that workflow again tomorrow to get the new profit total.
+
+[Reproduce the benchmarks](benchmarks/online/README.md)
+
+Recorded Pi plugin output with a scripted model and synthetic shop data.
+
+![Pi memory_save → memory_run](docs/demo.gif)
 
 ## Pick an entry point
 
@@ -21,7 +27,7 @@ Use Node.js 22.19+, npm and a configured Pi or OpenCode model. Place the downloa
 
 ```sh
 npm init -y
-npm install --save-dev ./action-recall-0.1.0-rc.5.tgz
+npm install --save-dev ./action-recall-0.1.0-rc.6.tgz
 echo '{"rows":[3,4]}' > data.json
 npx --no-install action-recall on data
 ```

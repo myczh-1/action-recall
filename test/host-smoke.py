@@ -60,5 +60,10 @@ if __name__=='__main__':
    env['SHOP_DAY']='1' if i==3 else '2'
    (app/'data.json').write_text(json.dumps(dict(rows=[i,4],limit=1)))
    subprocess.run(cmd,cwd=app,env=env,check=True,timeout=140,stdout=subprocess.DEVNULL)
+   if host=='shop':
+    entries=json.loads(subprocess.check_output([cli,'export'],cwd=app,env=env,text=True))['entries']
+    assert len(entries)==1 and entries[0]['uses']==int(env['SHOP_DAY'])-1
+    print('Day',env['SHOP_DAY'],' | Pi  /',codes[-1],flush=True)
+    print('Net profit =',results[-1],' | Saved workflows =',len(entries),' | Replays =',entries[0]['uses'],flush=True)
   assert len(codes)==2 and codes[-1]==('memory_run' if host in ['loop','shop','ocloop'] else 'reuse(0)') and results==['7','14'],(codes,results)
   print(host,'PASS',results)

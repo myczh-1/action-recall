@@ -1,0 +1,25 @@
+name: Offline checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: |
+          for suite in benchmarks benchmarks/workflows benchmarks/repeatability benchmarks/tool-filter; do
+            python3 -B "$suite/check.py"
+          done
+          python3 -B benchmarks/online/run.py --rounds 3
+      - run: |
+          npm ci --prefix benchmarks/online --ignore-scripts
+          archive=$(npm pack --silent)
+          export PI_BIN="$PWD/benchmarks/online/node_modules/.bin/pi"
+          python3 -B test/host-smoke.py shop "$archive"

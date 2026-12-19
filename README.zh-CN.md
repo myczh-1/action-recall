@@ -6,6 +6,12 @@
 
 **把做过的只读计算留下来，下次用新数据重跑。** 例如，核算各网点利润时，助手可以保存取数步骤和计算公式。隔天再问，程序重新查询订单、退款与成本，助手只需接收合计值。
 
+[在线复现](benchmarks/online/README.md) · [英文评估指南](SHOULD-I-USE.en.md)
+
+真实 Pi 插件运行记录，模型和店铺数据为模拟。
+
+![Pi memory_save → memory_run](docs/demo.gif)
+
 ## 选一种用法
 
 |你的工作|建议|
@@ -21,7 +27,7 @@
 
 ```sh
 npm init -y
-npm install --save-dev ./action-recall-0.1.0-rc.5.tgz
+npm install --save-dev ./action-recall-0.1.0-rc.6.tgz
 echo '{"rows":[3,4]}' > data.json
 npx --no-install action-recall on data
 ```

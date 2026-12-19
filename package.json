@@ -1,6 +1,6 @@
 {
   "name": "action-recall",
-  "version": "0.1.0-rc.5",
+  "version": "0.1.0-rc.6",
   "description": "Save and rerun read-only calculations in Pi and OpenCode with ordinary agent tools or a JavaScript REPL",
   "type": "module",
   "license": "MIT",
@@ -27,6 +27,8 @@
     "NOTICE",
     "README.zh-CN.md",
     "SHOULD-I-USE.md",
+    "SHOULD-I-USE.en.md",
+    "docs/demo.gif",
     "loop",
     "examples/shop.ts"
   ],
