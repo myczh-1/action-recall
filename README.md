@@ -1,12 +1,19 @@
 # Action Recall
 
-[Should I use this?](SHOULD-I-USE.en.md) Give this standalone assessment guide to your AI assistant before installing.
+[中文说明](README.zh-CN.md) · [Should I use it?](SHOULD-I-USE.en.md) · [Benchmark results](benchmarks/repeatability/README.md) · [Reproduce](benchmarks/online/README.md)
 
-[中文说明](README.zh-CN.md) · [Research notes in Chinese](docs/article.zh-CN.md) · [Benchmark data](benchmarks/README.md)
+**Save the calculation. Run it on fresh data.** Give Pi or OpenCode a reusable, read-only workflow. When you ask for today's profit, the workflow fetches orders, refunds and costs again. The model gets the total without reading every row.
 
-**Save a read-only calculation and rerun it on fresh data.** For example, an assistant can save how it queries sales, refunds and costs, then run that workflow again tomorrow to get the new profit total.
+## 47.04% lower estimated API cost on large tables
 
-[Reproduce the benchmarks](benchmarks/online/README.md)
+| Pi Agent Loop | Model requests | Correct totals | Estimated cost with caching |
+|---|---:|---:|---:|
+| Native | 102 | 36/36 | $1.2733 |
+| **With Action Recall** | **72** | **36/36** | **$0.6743** |
+
+> Targeted benchmark · GPT-6.3 Astra low · RC.3 · 12 synthetic tasks at 10× data volume, repeated three times. Both sides passed all checks on 35 pairs. Savings on those pairs were 46.45%.
+>
+> Most savings came from combining retrieval and calculation locally. Keeping saved workflows between tasks cut costs by an additional **3.94%** compared with starting empty each time. On small tables with mixed tasks, the plugin **cost 44.51% more** than native Agent Loop. [Results and controls](benchmarks/repeatability/README.md) · [Research notes in Chinese](docs/article.zh-CN.md)
 
 Recorded Pi plugin output with a scripted model and synthetic shop data.
 

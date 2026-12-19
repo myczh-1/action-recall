@@ -1,14 +1,21 @@
 # Action Recall
 
-[我适合用吗？](SHOULD-I-USE.md) 无需安装。单独把这份 Markdown 交给 AI 助手，请它根据获准访问的当前工作区历史评估。
+[English](README.md) · [我适合用吗？](SHOULD-I-USE.md) · [实验数据](benchmarks/repeatability/README.md) · [在线复现](benchmarks/online/README.md) · [实验文章](docs/article.zh-CN.md)
 
-[English](README.md) · [实验文章](docs/article.zh-CN.md) · [逐题记录](benchmarks/detail.csv)
+**保存算法，下次用新数据重算。** 在 Pi 或 OpenCode 里，助手可以把只读计算保存下来。比如每天核算利润，程序重新查询订单、退款和成本，模型只需接收合计值，无需逐行读表。
 
-**把做过的只读计算留下来，下次用新数据重跑。** 例如，核算各网点利润时，助手可以保存取数步骤和计算公式。隔天再问，程序重新查询订单、退款与成本，助手只需接收合计值。
+## 大表计算中，预估 API 费用降低 47.04%
 
-[在线复现](benchmarks/online/README.md) · [英文评估指南](SHOULD-I-USE.en.md)
+| Pi Agent Loop | 模型请求 | 数值正确 | 计入缓存后的预估费用 |
+|---|---:|---:|---:|
+| 原生 | 102 次 | 36/36 | $1.2733 |
+| **启用 Action Recall** | **72 次** | **36/36** | **$0.6743** |
 
-真实 Pi 插件运行记录，模型和店铺数据为模拟。
+> 专项测试使用 GPT-6.3 Astra low 和 RC.3，合成数据量放大至 10 倍，12 道题重复三轮。双方均通过全部检查的 35 对任务中，费用降低了 46.45%。
+>
+> 主要收益来自在本地合并取数和计算。与每题清空工作流的版本相比，保留历史额外节省 **3.94%**。换成小表混合任务，插件比原生 Agent Loop **贵了 44.51%**。[查看对照组与逐题数据](benchmarks/repeatability/README.md)
+
+以下为真实 Pi 插件运行记录，模型和店铺数据为模拟。
 
 ![Pi memory_save → memory_run](docs/demo.gif)
 
