@@ -21,6 +21,8 @@
 
 ![Pi memory_save → memory_run](docs/demo.gif)
 
+[拒绝后恢复测试](benchmarks/online/README.md#recovery-pilot--拒绝后恢复) · 6 次结构变更均恢复，费用增加 69.26%。
+
 ## 选一种用法
 
 |你的工作|建议|
@@ -32,11 +34,11 @@
 
 ## 安装和试用
 
-需要 Node.js 22.19+、npm 和已配置模型的 Pi 或 OpenCode。请在可信的空目录试用。下载候选安装包放到该目录，或从源码执行 `npm ci && npm pack` 生成安装包。
+需要 Node.js 22.19+、npm 和已配置模型的 Pi 或 OpenCode。请在可信的空目录试用。下方命令从 GitHub 下载候选版，也可从源码执行 `npm ci && npm pack` 生成安装包。
 
 ```sh
 npm init -y
-npm install --save-dev ./action-recall-0.1.0-rc.6.tgz
+npm install --save-dev https://github.com/myczh-1/action-recall/releases/download/v0.1.0-rc.7/action-recall-0.1.0-rc.7.tgz
 echo '{"rows":[3,4]}' > data.json
 npx --no-install action-recall on data
 ```

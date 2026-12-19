@@ -21,6 +21,8 @@ Recorded Pi plugin output with a scripted model and synthetic shop data.
 
 ![Pi memory_save → memory_run](docs/demo.gif)
 
+[Recovery pilot](benchmarks/online/README.md#recovery-pilot--拒绝后恢复) · All six schema changes recovered at 69.26% higher estimated cost.
+
 ## Pick an entry point
 
 | Your work | Suggested setup |
@@ -32,11 +34,11 @@ Recorded Pi plugin output with a scripted model and synthetic shop data.
 
 ## Install and try
 
-Use Node.js 22.19+, npm and a configured Pi or OpenCode model. Place the downloaded archive in a trusted empty directory. To build it from source, run `npm ci && npm pack` in the checkout first.
+Use Node.js 22.19+, npm and a configured Pi or OpenCode model. Try the release in a trusted empty directory. To build it from source, run `npm ci && npm pack` in the checkout first.
 
 ```sh
 npm init -y
-npm install --save-dev ./action-recall-0.1.0-rc.6.tgz
+npm install --save-dev https://github.com/myczh-1/action-recall/releases/download/v0.1.0-rc.7/action-recall-0.1.0-rc.7.tgz
 echo '{"rows":[3,4]}' > data.json
 npx --no-install action-recall on data
 ```
