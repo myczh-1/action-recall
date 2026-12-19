@@ -56,3 +56,26 @@ Each invocation creates a private local folder under benchmarks/online/runs with
 The printed tuple gives paired count, cheaper second-arm count at uncached rates, uncached and cache-adjusted percentage savings, count with both numbers correct, and uncached savings on that subset. Positive means cheaper. Inspect passAll separately for both sources, correct number, response format and suspicious access. This does not judge explanation quality. Keep failures in overall cost. Check D against E to isolate retained history.
 
 三轮重复相同题目，每轮重新建库。每题一个 Pi 会话，最多十次模型请求。按组串行，原实验部分并发，缓存、服务端版本和抽样会改变结果。换模型、费率或插件版本均需另列。不能把重复轮次当成独立业务场景，也不能把完整插件收益全部归给记忆。
+
+## Recovery pilot / 拒绝后恢复
+
+Use the paid command above with `--suite recovery --current --rounds 1` instead of the historical suite and round count. Run `python3 -B benchmarks/online/recovery.py PATH_TO_RUN` for the paired routes. If the system specifies an HTTPS proxy, use a trusted HTTP CONNECT proxy. Connection setup alone is retried up to three times. No model request is automatically resubmitted.
+
+Eight pairs use isolated directories. C starts without the plugin. D starts with one prevalidated workflow from the first six archived plans, saved on the original small input. Seed preparation is local and excluded from the cost. The model chooses whether to replay. Two controls keep the schema. Six cases append an irrelevant batch column to every row of the first feed and update the tool description. This preserves the numeric answer. Order and ticket controls share their underlying data with two changed cases. Results measure response to benign schema drift, not ambiguous or lost data.
+
+A confirmed refusal requires a standalone memory_run followed by the actual unavailable message. A successful answer without that sequence counts toward task quality only. Inspect the next action and both source accesses. Grading checks the first number, source names, two-line format and obvious fixture bypasses. It does not evaluate the prose explanation or guarantee correct reasoning.
+
+### 实测结果 · GPT-6.3 Astra low / Pi 1.8.0
+
+[逐题结果](recovery.csv) · [恢复时生成的六段程序](recovered.json) · [离线复核](check_recovery.py)
+
+|输入|原生综合通过|插件综合通过|原生费用估算|插件费用估算|
+|---|---:|---:|---:|---:|
+|结构不变|2/2|2/2|$0.032056|$0.031408|
+|新增批次列|6/6|6/6|$0.099528|$0.168464|
+
+两次正常复用均成功。六次新增列均先调用 memory_run，收到拒绝后调用 memory_save，重新取数并写出新计算，随后回答。每题模型请求从两次增至三次，变更组费用增加 69.26%。原程序在这类附加列上可能仍可正确运行，这里测的是保守拒绝的代价。两组均通过数值、取数和格式等自动检查，未人工评定解释质量。
+
+新程序逐一在临时空库保存，再对每类 20 份新种子数据回放，120/120 与独立参考值相符。此项不含模型选择，未验证新旧程序共存时下一轮会选哪一个。运行 `python3 -B benchmarks/online/check_recovery.py` 复核。仅一轮、一个模型、每题一个候选，不推断普遍恢复率。
+
+按历史费率每百万输入/输出 8/40 美元估算。本轮无缓存命中。完整配对合计约 $0.33146。另一次 TLS 中断的未完成运行约 $0.04898，单独记录，不参与比较。费用不含预置工作流。

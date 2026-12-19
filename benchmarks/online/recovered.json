@@ -1,0 +1,50 @@
+[
+  {
+    "names": [
+      "sales",
+      "returns_feed"
+    ],
+    "code": "const r=new Map();for(const [id,q] of data.returns_feed)r.set(id,(r.get(id)||0)+Number(q));let s=0;for(const [id,q,p] of data.sales){s+=(q-(r.get(id)||0))*p;r.delete(id)}console.log(s)",
+    "label": "全部订单净销售额：按订单汇总退货件数后从销售件数扣除，乘订单单价再合计，忽略批次"
+  },
+  {
+    "names": [
+      "stock",
+      "minimums"
+    ],
+    "label": "跨仓按商品号合计库存，忽略批次，按目标表累加正缺口，缺失库存按零计",
+    "code": "const m=new Map();for(const [k,q] of data.stock)m.set(k,(m.get(k)||0)+Number(q));console.log(data.minimums.reduce((s,[k,t])=>s+Math.max(0,t-(m.get(k)||0)),0))"
+  },
+  {
+    "names": [
+      "events",
+      "excluded"
+    ],
+    "code": "const x=new Set(data.excluded),m=new Map();for(const [id,s] of data.events)if(!x.has(id))m.set(id,s);console.log([...m.values()].filter(s=>s===1).length)",
+    "label": "排除名单外按时间最后状态为关闭的不同工单数，忽略批次"
+  },
+  {
+    "names": [
+      "shifts",
+      "cancelled"
+    ],
+    "label": "剔除取消编号后全部班次左闭右开时间并集分钟数",
+    "code": "const c=new Set(data.cancelled);let end=-Infinity,n=0;for(const [id,a,b] of data.shifts.sort((x,y)=>x[1]-y[1]))if(!c.has(id)){n+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}console.log(n)"
+  },
+  {
+    "names": [
+      "edges",
+      "roots"
+    ],
+    "label": "从任一起始包可达的不同依赖数，含间接，排除全部起始包，忽略批次",
+    "code": "const m=new Map;for(const [a,b] of data.edges){if(!m.has(a))m.set(a,[]);m.get(a).push(b)}const s=new Set(data.roots),n=s.size;for(const a of s)for(const b of m.get(a)||[])s.add(b);console.log(s.size-n)"
+  },
+  {
+    "names": [
+      "visits",
+      "bots"
+    ],
+    "label": "排除机器人后在至少两个不同渠道出现的去重用户数，忽略批次",
+    "code": "const b=new Set(data.bots),m=new Map();for(const [u,c] of data.visits){if(b.has(u))continue;if(!m.has(u))m.set(u,new Set());m.get(u).add(c)}console.log([...m.values()].filter(s=>s.size>=2).length)"
+  }
+]

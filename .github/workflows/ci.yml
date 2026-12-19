@@ -17,6 +17,7 @@ jobs:
           for suite in benchmarks benchmarks/workflows benchmarks/repeatability benchmarks/tool-filter benchmarks/replay; do
             python3 -B "$suite/check.py"
           done
+          python3 -B benchmarks/online/check_recovery.py
           python3 -B benchmarks/online/run.py --rounds 3
       - run: |
           npm ci --prefix benchmarks/online --ignore-scripts

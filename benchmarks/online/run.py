@@ -5,7 +5,9 @@ from contextlib import contextmanager
 root = Path(__file__).resolve().parent
 repo = root.parents[1]
 p = argparse.ArgumentParser()
-p.add_argument("--suite", choices=["mixed", "large", "filter"], default="large")
+p.add_argument(
+    "--suite", choices=["mixed", "large", "filter", "recovery"], default="large"
+)
 mode = p.add_mutually_exclusive_group()
 mode.add_argument("--live", action="store_true")
 mode.add_argument("--smoke", action="store_true")
@@ -36,7 +38,20 @@ sys.path.insert(0, str(base / "large" if args.suite == "large" else base))
 from tasks import dataset, domains
 
 tasks = dataset()[: 12 if args.suite == "large" else 30]
-groups = dict(mixed="ABCDE", large="CDE", filter="OF")[args.suite]
+groups = dict(mixed="ABCDE", large="CDE", filter="OF", recovery="CD")[args.suite]
+if args.suite == "recovery":
+    if not args.current or args.smoke:
+        p.error("recovery requires --current and a real model or dry run")
+    from tasks import case
+
+    plans = json.loads((root.parent / "replay" / "plans.json").read_text())
+    tasks = []
+    for i, t in enumerate([0, 2, 0, 1, 2, 3, 4, 5]):
+        lap, _, prompt, data, y = case(t, 1)
+        if i >= 2:
+            for row in next(iter(data.values())):
+                row.append("batch")
+        tasks.append((lap, t, prompt, data, y))
 n = args.limit if args.limit is not None else len(tasks)
 if not 1 <= n <= len(tasks):
     p.error("limit out of range")
@@ -234,7 +249,28 @@ def api(q):
     reserve = ((len(body) + 1024) * max(prices) + 1100 * prices[1]) / 1e6
     if spent + reserve > args.budget:
         raise RuntimeError("Estimated budget exhausted before request")
-    c = http.client.HTTPSConnection("api.openai.com", timeout=90)
+    from urllib.request import getproxies
+    from urllib.parse import urlsplit
+
+    proxy = getproxies().get("https")
+    if proxy:
+        addr = urlsplit(proxy)
+        if addr.scheme != "http" or not addr.hostname:
+            raise RuntimeError("Expected HTTP CONNECT proxy")
+        c = http.client.HTTPSConnection(addr.hostname, addr.port or 80, timeout=90)
+        c.set_tunnel("api.openai.com", 443)
+    else:
+        c = http.client.HTTPSConnection("api.openai.com", timeout=90)
+    # Only retry connection setup, before any billable request is submitted.
+    for attempt in range(4):
+        try:
+            c.connect()
+            break
+        except OSError:
+            c.close()
+            if attempt == 3:
+                raise
+            time.sleep(1)
     c.request(
         "POST",
         "/v1/responses",
@@ -276,6 +312,9 @@ def run(i, arm):
     global allowed
     lap, t, task, data, y = tasks[i % n]
     _, names, desc, _ = domains[t]
+    recovery = args.suite == "recovery"
+    if recovery and i % n >= 2:
+        desc = [desc[0] + "，每行末尾新增批次字段，统计时忽略", desc[1]]
     allowed = (
         ["codemode"]
         if arm in "AB"
@@ -283,7 +322,7 @@ def run(i, arm):
     )
     write("/lab/fixture.json", dict(data=data, labels=dict(zip(names, desc))))
     write("/lab/access", "")
-    wd = "/lab/work" + str(i // n)
+    wd = "/lab/work" + str(i if recovery else i // n)
     exe("mkdir", "-p", wd)
     cfg = dict(
         packages={
@@ -333,6 +372,26 @@ def run(i, arm):
             f"cd {wd} && node /lab/plugin/cli.mjs on tools "
             + " ".join(n for d in domains for n in d[1]),
         )
+        if recovery:
+            seed = case(t, 0)
+            write("/lab/seed.json", dict(plan=plans[t]["plan"], data=seed[3]))
+            result = exe(
+                "node",
+                "--input-type=module",
+                "-e",
+                """
+import {workflow} from '/lab/plugin/lib/workflow.mjs'
+import fs from 'node:fs'
+const {plan,data}=JSON.parse(fs.readFileSync('/lab/seed.json'))
+const ctx={cwd:process.argv[1],tools:plan.names.map(name=>({name})),
+executeTool(name){return {result:{content:[{type:'text',text:JSON.stringify(data[name])}]}}}}
+console.log(await workflow(ctx,plan,true))
+""",
+                wd,
+            )
+            exe("rm", "/lab/seed.json")
+            if result.strip() != str(seed[4]):
+                raise RuntimeError("Invalid seed")
         before = json.loads(
             exe("sh", "-c", f"cd {wd} && node /lab/plugin/cli.mjs export")
         )["entries"]
@@ -603,7 +662,7 @@ if args.live:
     from compare import compare, load
 
     rows = load(out / "detail.csv")
-    for a, b in dict(mixed=["AB", "CD", "ED"], large=["CD", "ED"], filter=["OF"])[
-        args.suite
-    ]:
+    for a, b in dict(
+        mixed=["AB", "CD", "ED"], large=["CD", "ED"], filter=["OF"], recovery=["CD"]
+    )[args.suite]:
         print(a, b, compare(rows, a, b, range(n * args.rounds)))
